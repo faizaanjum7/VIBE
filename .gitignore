@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+
+# Environment variables 
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Build outputs (React, Vite, Next.js, Node)
+build/
+dist/
+out/
+.next/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Cache & runtime files
+.npm
+.eslintcache
+.stylelintcache
+*.tsbuildinfo
+*.pid
+*.seed
+*.pid.lock
+
+# IDE & Editor folders
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
