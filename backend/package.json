@@ -8,7 +8,7 @@
     "test": "tests"
   },
   "scripts": {
-    "test": "vitest run",
+    "test": "vitest run --no-file-parallelism",
     "start": "node src/server.js"
   },
   "keywords": [],
