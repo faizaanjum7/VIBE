@@ -168,3 +168,51 @@ export async function deleteById(id) {
   );
   return rows[0] ? Number(rows[0].id) : null;
 }
+
+/**
+ * Lock an event row inside an active transaction using FOR UPDATE.
+ * @param {number | string} id
+ * @param {import('pg').PoolClient} client
+ */
+export async function findByIdForUpdate(id, client) {
+  const { rows } = await client.query(
+    'SELECT * FROM events WHERE id = $1 FOR UPDATE',
+    [id]
+  );
+  return formatEvent(rows[0]);
+}
+
+/**
+ * Adjust available_seats by delta (positive or negative) inside a transaction.
+ * @param {number | string} id
+ * @param {number} delta
+ * @param {import('pg').Pool | import('pg').PoolClient} [db=pool]
+ */
+export async function adjustAvailableSeats(id, delta, db = pool) {
+  const { rows } = await db.query(
+    `UPDATE events
+     SET available_seats = available_seats + $2
+     WHERE id = $1
+     RETURNING *`,
+    [id, delta]
+  );
+  return formatEvent(rows[0]);
+}
+
+/**
+ * Increment both total_seats and available_seats by seats.
+ * @param {number | string} id
+ * @param {number} seats
+ * @param {import('pg').Pool | import('pg').PoolClient} [db=pool]
+ */
+export async function addSeats(id, seats, db = pool) {
+  const { rows } = await db.query(
+    `UPDATE events
+     SET total_seats = total_seats + $2,
+         available_seats = available_seats + $2
+     WHERE id = $1
+     RETURNING *`,
+    [id, seats]
+  );
+  return formatEvent(rows[0]);
+}

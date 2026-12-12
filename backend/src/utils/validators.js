@@ -87,6 +87,20 @@ export const updateEventSchema = createEventSchema
     message: 'At least one field must be provided to update',
   });
 
+export const bookEventSchema = z.object({
+  tickets: z
+    .number({ error: 'Tickets must be a whole number of at least 1' })
+    .int('Tickets must be a whole number')
+    .positive('Tickets must be at least 1'),
+});
+
+export const addSeatsSchema = z.object({
+  seats: z
+    .number({ error: 'Seats must be a whole number of at least 1' })
+    .int('Seats must be a whole number')
+    .positive('Seats must be at least 1'),
+});
+
 export const searchEventsQuerySchema = z
   .object({
     name: z.preprocess(emptyToUndefined, z.string().trim().min(1).optional()),

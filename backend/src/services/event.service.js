@@ -81,3 +81,16 @@ export async function deleteEvent(id) {
   }
   return { message: 'Event deleted' };
 }
+
+/**
+ * Increment both total_seats and available_seats for an event.
+ * @param {number} id
+ * @param {number} seats
+ */
+export async function addSeats(id, seats) {
+  const event = await eventModel.addSeats(id, seats);
+  if (!event) {
+    throw new AppError('Event not found', 404);
+  }
+  return { event };
+}

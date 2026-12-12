@@ -2,6 +2,7 @@ import {
   createEventSchema,
   updateEventSchema,
   searchEventsQuerySchema,
+  addSeatsSchema,
   positiveIdSchema,
   validateWithSchema,
 } from '../utils/validators.js';
@@ -49,5 +50,15 @@ export async function updateEvent(req, res) {
 export async function deleteEvent(req, res) {
   const id = validateWithSchema(positiveIdSchema, req.params.id);
   const result = await eventService.deleteEvent(id);
+  res.status(200).json(result);
+}
+
+/**
+ * Handle POST /api/events/:id/add-seats.
+ */
+export async function addSeats(req, res) {
+  const id = validateWithSchema(positiveIdSchema, req.params.id);
+  const { seats } = validateWithSchema(addSeatsSchema, req.body);
+  const result = await eventService.addSeats(id, seats);
   res.status(200).json(result);
 }
