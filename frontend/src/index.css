@@ -1,1 +1,57 @@
 @import "tailwindcss";
+
+@layer base {
+  :root {
+    --vibe-cream: #F4F0E6;
+    --vibe-ink: #181615;
+    --vibe-rust: #B85332;
+    --vibe-gold: #D1B263;
+    --vibe-slate: #3B5268;
+    --vibe-sage: #8EA48B;
+    --vibe-blush: #D99B8B;
+  }
+
+  body {
+    background-color: #F4F0E6;
+    color: #181615;
+    font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  }
+}
+
+.font-display {
+  font-family: 'Archivo Black', 'Space Grotesk', system-ui, sans-serif;
+}
+
+.font-mono-label {
+  font-family: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.brutal-shadow {
+  box-shadow: 4px 4px 0px 0px #181615;
+}
+
+.brutal-shadow-sm {
+  box-shadow: 2px 2px 0px 0px #181615;
+}
+
+.brutal-btn {
+  border: 2px solid #181615;
+  box-shadow: 3px 3px 0px 0px #181615;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.brutal-btn:hover:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0px 0px #181615;
+}
+
+.brutal-btn:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 0px 0px 0px 0px #181615;
+}
+
+.brutal-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
