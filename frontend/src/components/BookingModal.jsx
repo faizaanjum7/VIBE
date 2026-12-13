@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import * as bookingsApi from '../api/bookings.js';
-import { formatEventDate } from './EventCard.jsx';
+import { formatEventDate } from '../utils/date.js';
 
 export function BookingModal({ event, onClose, onBooked }) {
   const [tickets, setTickets] = useState(1);

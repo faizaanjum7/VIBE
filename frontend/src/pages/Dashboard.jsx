@@ -38,6 +38,7 @@ export function Dashboard() {
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [bookingNotice, setBookingNotice] = useState('');
   const [viewMode, setViewMode] = useState('grid');
+  const [now] = useState(() => Date.now());
 
   const loadUpcoming = async () => {
     setLoading(true);
@@ -53,7 +54,29 @@ export function Dashboard() {
   };
 
   useEffect(() => {
-    loadUpcoming();
+    let active = true;
+
+    async function fetchInitial() {
+      try {
+        const data = await eventsApi.getUpcomingEvents();
+        if (active) {
+          setEvents(data.events || []);
+        }
+      } catch (err) {
+        if (active) {
+          setError(err?.message || 'Failed to load upcoming events');
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    fetchInitial();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const runSearch = async (nextFilters) => {
@@ -407,7 +430,7 @@ export function Dashboard() {
                 .toLocaleString('en-US', { weekday: 'short' })
                 .toUpperCase();
               const isSoldOut = Number(event.available_seats) <= 0;
-              const hasStarted = dt.getTime() <= Date.now();
+              const hasStarted = dt.getTime() <= now;
               const isDisabled = isSoldOut || hasStarted;
 
               return (

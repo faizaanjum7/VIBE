@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import { formatEventDate } from '../utils/date.js';
+
 const CARD_PALETTES = [
   { bg: 'bg-[#3B5268]', text: 'text-[#F4F0E6]', ring: 'stroke-[#F4F0E6]/25' },
   { bg: 'bg-[#B85332]', text: 'text-[#F4F0E6]', ring: 'stroke-[#F4F0E6]/25' },
@@ -6,23 +9,11 @@ const CARD_PALETTES = [
   { bg: 'bg-[#8EA48B]', text: 'text-[#181615]', ring: 'stroke-[#181615]/15' },
 ];
 
-export function formatEventDate(isoString) {
-  const date = new Date(isoString);
-  if (Number.isNaN(date.getTime())) return 'Date TBA';
-  return date.toLocaleString('en-IN', {
-    weekday: 'short',
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
-
 export function EventCard({ event, index = 0, onBook }) {
+  const [now] = useState(() => Date.now());
   const palette = CARD_PALETTES[index % CARD_PALETTES.length];
   const isSoldOut = Number(event.available_seats) <= 0;
-  const hasStarted = new Date(event.event_date).getTime() <= Date.now();
+  const hasStarted = new Date(event.event_date).getTime() <= now;
   const isDisabled = isSoldOut || hasStarted;
 
   let buttonLabel = 'BOOK TICKETS';
