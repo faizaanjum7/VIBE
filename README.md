@@ -1,7 +1,7 @@
 
 # VIBE
 
-VIBE is a full stack event ticket booking platform. It has a retro, brutalist theme. You can book tickets to events that fit your vibe, check out all the events and cancel your tickets(not if event already started haha) 
+VIBE is a full-stack event ticket booking platform with a retro, brutalist theme. Users can discover and filter upcoming events, book tickets with real-time seat availability, and view or cancel upcoming bookings (as long as the event hasn't started yet), while admins can create, update, delete events, and manage seat capacity through a dedicated console backed by a Node.js/Express REST API and PostgreSQL.
 
 ## Features
 
