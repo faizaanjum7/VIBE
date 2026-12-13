@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { formatEventDate } from '../utils/date.js';
+import { getEventPoster } from '../utils/eventPosters.js';
 
 const CARD_PALETTES = [
   { bg: 'bg-[#3B5268]', text: 'text-[#F4F0E6]', ring: 'stroke-[#F4F0E6]/25' },
@@ -12,6 +13,7 @@ const CARD_PALETTES = [
 export function EventCard({ event, index = 0, onBook }) {
   const [now] = useState(() => Date.now());
   const palette = CARD_PALETTES[index % CARD_PALETTES.length];
+  const posterSrc = getEventPoster(event.name);
   const isSoldOut = Number(event.available_seats) <= 0;
   const hasStarted = new Date(event.event_date).getTime() <= now;
   const isDisabled = isSoldOut || hasStarted;
@@ -26,17 +28,33 @@ export function EventCard({ event, index = 0, onBook }) {
   return (
     <article className="border-2 border-[#181615] bg-white brutal-shadow flex flex-col justify-between overflow-hidden">
       <div
-        className={`${palette.bg} ${palette.text} relative p-5 min-h-[210px] flex flex-col justify-between border-b-2 border-[#181615] overflow-hidden`}
+        className={`${
+          posterSrc ? 'bg-[#181615] text-[#F4F0E6] min-h-[260px]' : `${palette.bg} ${palette.text} min-h-[210px]`
+        } relative p-5 flex flex-col justify-between border-b-2 border-[#181615] overflow-hidden`}
       >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 160 160"
-          className="absolute -right-8 top-6 w-40 h-40 pointer-events-none"
-          fill="none"
-        >
-          <circle cx="80" cy="80" r="56" className={palette.ring} strokeWidth="1.5" />
-          <circle cx="96" cy="94" r="56" className={palette.ring} strokeWidth="1.5" />
-        </svg>
+        {posterSrc ? (
+          <>
+            <img
+              src={posterSrc}
+              alt={`${event.name} poster`}
+              className="absolute inset-0 w-full h-full object-cover"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-[#181615] via-[#181615]/50 to-[#181615]/30"
+            />
+          </>
+        ) : (
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 160 160"
+            className="absolute -right-8 top-6 w-40 h-40 pointer-events-none"
+            fill="none"
+          >
+            <circle cx="80" cy="80" r="56" className={palette.ring} strokeWidth="1.5" />
+            <circle cx="96" cy="94" r="56" className={palette.ring} strokeWidth="1.5" />
+          </svg>
+        )}
 
         <div className="relative flex items-center justify-between font-mono-label text-[11px] uppercase tracking-widest opacity-85">
           <span>NO. {String(index + 1).padStart(2, '0')}</span>

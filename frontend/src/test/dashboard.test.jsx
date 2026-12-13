@@ -138,6 +138,26 @@ describe('Dashboard, EventCard, SearchFilters & BookingModal (Red -> Green)', ()
       const btn = screen.getByRole('button', { name: /started/i });
       expect(btn).toBeDisabled();
     });
+
+    it('renders matching poster image when event name matches and falls back otherwise', () => {
+      const { rerender } = render(
+        <EventCard
+          event={{ ...sampleEvents[0], name: 'Avengers: Doomsday' }}
+          index={0}
+          onBook={vi.fn()}
+        />
+      );
+
+      const poster = screen.getByRole('img', {
+        name: /avengers: doomsday poster/i,
+      });
+      expect(poster).toBeInTheDocument();
+
+      rerender(
+        <EventCard event={sampleEvents[0]} index={0} onBook={vi.fn()} />
+      );
+      expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    });
   });
 
   describe('Search & Filters', () => {
