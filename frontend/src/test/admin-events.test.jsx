@@ -166,7 +166,7 @@ describe('AdminEvents, EventForm & AddSeatsForm (Red -> Green)', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(eventsApi.addEventSeats).not.toHaveBeenCalled();
 
-    await user.click(screen.getByRole('button', { name: /cancel/i }));
+    await user.click(screen.getByRole('button', { name: /^cancel$/i }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(eventsApi.addEventSeats).not.toHaveBeenCalled();
 
@@ -196,7 +196,7 @@ describe('AdminEvents, EventForm & AddSeatsForm (Red -> Green)', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(eventsApi.deleteEvent).not.toHaveBeenCalled();
 
-    await user.click(screen.getByRole('button', { name: /cancel/i }));
+    await user.click(screen.getByRole('button', { name: /^cancel$/i }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(eventsApi.deleteEvent).not.toHaveBeenCalled();
 
@@ -209,5 +209,31 @@ describe('AdminEvents, EventForm & AddSeatsForm (Red -> Green)', () => {
     await waitFor(() => {
       expect(screen.queryByText('Thunder Road Rock')).not.toBeInTheDocument();
     });
+  });
+
+  it('clears the Add New Event form when Cancel Add is clicked', async () => {
+    eventsApi.getUpcomingEvents.mockResolvedValueOnce({ events: [] });
+
+    const user = userEvent.setup();
+    renderAdminEvents();
+
+    await screen.findByText(/manage events/i);
+
+    const codeInput = screen.getByLabelText(/event code/i);
+    const nameInput = screen.getByLabelText(/event name/i);
+    const categorySelect = screen.getByLabelText(/category/i);
+    const venueInput = screen.getByLabelText(/venue/i);
+
+    await user.type(codeInput, 'EVT-DRAFT');
+    await user.type(nameInput, 'Draft Show');
+    await user.selectOptions(categorySelect, 'Comedy');
+    await user.type(venueInput, 'Studio 9');
+
+    await user.click(screen.getByRole('button', { name: /cancel add/i }));
+
+    expect(codeInput).toHaveValue('');
+    expect(nameInput).toHaveValue('');
+    expect(categorySelect).toHaveValue('');
+    expect(venueInput).toHaveValue('');
   });
 });

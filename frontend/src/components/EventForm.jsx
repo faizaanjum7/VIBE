@@ -64,6 +64,17 @@ export function EventForm({
     onSubmit(payload);
   };
 
+  const handleResetAdd = () => {
+    setEventCode('');
+    setName('');
+    setCategory('');
+    setVenue('');
+    setEventDate('');
+    setTotalSeats(100);
+    setPrice(0);
+    setDescription('');
+  };
+
   return (
     <>
       <form
@@ -74,13 +85,21 @@ export function EventForm({
         <h2 className="font-display text-xl uppercase">
           {isEditing ? `Edit: ${initialEvent.name}` : 'Add New Event'}
         </h2>
-        {isEditing && (
+        {isEditing ? (
           <button
             type="button"
             onClick={onCancelEdit}
             className="font-mono-label text-xs uppercase underline cursor-pointer"
           >
             Cancel Edit
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={handleResetAdd}
+            className="font-mono-label text-xs uppercase underline cursor-pointer"
+          >
+            Cancel Add
           </button>
         )}
       </div>
