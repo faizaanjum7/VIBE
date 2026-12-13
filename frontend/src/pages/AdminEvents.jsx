@@ -184,6 +184,7 @@ export function AdminEvents() {
                   <div className="flex flex-wrap items-end justify-between gap-4 border-t-2 border-dashed border-[#181615]/25 pt-3">
                     <AddSeatsForm
                       eventId={event.id}
+                      eventName={event.name}
                       onAddSeats={handleAddSeats}
                     />
 

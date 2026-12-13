@@ -153,6 +153,18 @@ describe('AdminEvents, EventForm & AddSeatsForm (Red -> Green)', () => {
     await user.type(seatsInput, '25');
     await user.click(screen.getByRole('button', { name: /\+ add seats/i }));
 
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(eventsApi.addEventSeats).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: /cancel/i }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(eventsApi.addEventSeats).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: /\+ add seats/i }));
+    await user.click(
+      screen.getByRole('button', { name: /confirm add seats/i })
+    );
+
     await waitFor(() => {
       expect(eventsApi.addEventSeats).toHaveBeenCalledWith(1, 25);
     });
