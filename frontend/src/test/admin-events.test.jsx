@@ -138,6 +138,16 @@ describe('AdminEvents, EventForm & AddSeatsForm (Red -> Green)', () => {
     await user.type(nameInput, 'Thunder Road Updated');
     await user.click(screen.getByRole('button', { name: /save changes/i }));
 
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(eventsApi.updateEvent).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: /^cancel$/i }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(eventsApi.updateEvent).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: /save changes/i }));
+    await user.click(screen.getByRole('button', { name: /confirm update/i }));
+
     await waitFor(() => {
       expect(eventsApi.updateEvent).toHaveBeenCalledWith(
         1,
@@ -171,7 +181,7 @@ describe('AdminEvents, EventForm & AddSeatsForm (Red -> Green)', () => {
     expect(await screen.findByText(/105\s*\/\s*125/i)).toBeInTheDocument();
   });
 
-  it('deletes an event when Delete is clicked', async () => {
+  it('requires confirmation before deleting an event', async () => {
     eventsApi.getUpcomingEvents.mockResolvedValueOnce({
       events: initialEvents,
     });
@@ -182,6 +192,16 @@ describe('AdminEvents, EventForm & AddSeatsForm (Red -> Green)', () => {
 
     expect(await screen.findByText('Thunder Road Rock')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /delete/i }));
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(eventsApi.deleteEvent).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: /cancel/i }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(eventsApi.deleteEvent).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: /delete/i }));
+    await user.click(screen.getByRole('button', { name: /confirm delete/i }));
 
     await waitFor(() => {
       expect(eventsApi.deleteEvent).toHaveBeenCalledWith(1);

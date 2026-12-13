@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import * as eventsApi from '../api/events.js';
 import { EventForm } from '../components/EventForm.jsx';
 import { AddSeatsForm } from '../components/AddSeatsForm.jsx';
+import { ConfirmDialog } from '../components/ConfirmDialog.jsx';
 import { formatEventDate } from '../utils/date.js';
 
 export function AdminEvents() {
@@ -9,6 +10,7 @@ export function AdminEvents() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [editingEvent, setEditingEvent] = useState(null);
+  const [deletingEvent, setDeletingEvent] = useState(null);
   const [formKey, setFormKey] = useState(0);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -66,16 +68,19 @@ export function AdminEvents() {
     }
   };
 
-  const handleDelete = async (event) => {
+  const handleConfirmDelete = async () => {
+    if (!deletingEvent) return;
+    const target = deletingEvent;
+    setDeletingEvent(null);
     setError('');
     setNotice('');
     try {
-      await eventsApi.deleteEvent(event.id);
-      setEvents((prev) => prev.filter((item) => item.id !== event.id));
-      if (editingEvent?.id === event.id) {
+      await eventsApi.deleteEvent(target.id);
+      setEvents((prev) => prev.filter((item) => item.id !== target.id));
+      if (editingEvent?.id === target.id) {
         setEditingEvent(null);
       }
-      setNotice(`Deleted "${event.name}".`);
+      setNotice(`Deleted "${target.name}".`);
     } catch (err) {
       setError(err?.message || 'Failed to delete event');
     }
@@ -198,7 +203,7 @@ export function AdminEvents() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleDelete(event)}
+                        onClick={() => setDeletingEvent(event)}
                         className="brutal-btn bg-[#181615] text-[#F4F0E6] px-4 py-1.5 font-mono-label text-xs uppercase cursor-pointer"
                       >
                         Delete
@@ -211,6 +216,19 @@ export function AdminEvents() {
           )}
         </div>
       </div>
+
+      <ConfirmDialog
+        open={Boolean(deletingEvent)}
+        titleId="delete-event-dialog-title"
+        eyebrow="CONFIRM DELETE"
+        title="DELETE EVENT?"
+        message={`Delete "${deletingEvent?.name || ''}" (${deletingEvent?.event_code || ''})? This will also remove any bookings for this event.`}
+        cancelLabel="Cancel"
+        confirmLabel="Confirm Delete"
+        confirmClassName="bg-[#181615] text-[#F4F0E6]"
+        onCancel={() => setDeletingEvent(null)}
+        onConfirm={handleConfirmDelete}
+      />
     </section>
   );
 }

@@ -1,14 +1,22 @@
 import { useState } from 'react';
 import { formatEventDate } from '../utils/date.js';
+import { ConfirmDialog } from './ConfirmDialog.jsx';
 
 export function BookingItem({ booking, onCancel, cancelling = false }) {
   const [now] = useState(() => Date.now());
+  const [confirming, setConfirming] = useState(false);
   const isConfirmed = booking.status === 'confirmed';
   const isUpcoming = new Date(booking.event_date).getTime() > now;
   const isCancellable = isConfirmed && isUpcoming;
 
+  const handleConfirmCancel = () => {
+    setConfirming(false);
+    onCancel?.(booking.id);
+  };
+
   return (
-    <article className="border-2 border-[#181615] bg-white brutal-shadow p-5 flex flex-col md:flex-row md:items-center justify-between gap-5">
+    <>
+      <article className="border-2 border-[#181615] bg-white brutal-shadow p-5 flex flex-col md:flex-row md:items-center justify-between gap-5">
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-2 font-mono-label text-[11px] uppercase tracking-widest">
           <span className="border border-[#181615] bg-[#F4F0E6] px-2 py-0.5">
@@ -56,7 +64,7 @@ export function BookingItem({ booking, onCancel, cancelling = false }) {
           <button
             type="button"
             disabled={cancelling}
-            onClick={() => onCancel?.(booking.id)}
+            onClick={() => setConfirming(true)}
             className="brutal-btn bg-[#B85332] text-white font-mono-label text-xs uppercase tracking-widest px-4 py-2 cursor-pointer"
           >
             {cancelling ? 'Cancelling...' : 'Cancel Booking'}
@@ -64,5 +72,21 @@ export function BookingItem({ booking, onCancel, cancelling = false }) {
         )}
       </div>
     </article>
+
+      <ConfirmDialog
+        open={confirming}
+        titleId={`cancel-booking-dialog-title-${booking.id}`}
+        eyebrow="CONFIRM CANCELLATION"
+        title="CANCEL BOOKING?"
+        message={`Cancel ${booking.tickets} ticket${
+          booking.tickets === 1 ? '' : 's'
+        } for "${booking.event_name}"? Your reserved seats will be released.`}
+        cancelLabel="Keep Booking"
+        confirmLabel="Confirm Cancel"
+        disabled={cancelling}
+        onCancel={() => setConfirming(false)}
+        onConfirm={handleConfirmCancel}
+      />
+    </>
   );
 }

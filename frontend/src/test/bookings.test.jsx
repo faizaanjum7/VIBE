@@ -127,6 +127,20 @@ describe('MyBookings & BookingItem (Red -> Green)', () => {
 
       await user.click(cancelButtons[0]);
 
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+      expect(bookingsApi.cancelBooking).not.toHaveBeenCalled();
+
+      await user.click(screen.getByRole('button', { name: /keep booking/i }));
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(bookingsApi.cancelBooking).not.toHaveBeenCalled();
+
+      await user.click(
+        screen.getByRole('button', { name: /cancel booking/i })
+      );
+      await user.click(
+        screen.getByRole('button', { name: /confirm cancel/i })
+      );
+
       await waitFor(() => {
         expect(bookingsApi.cancelBooking).toHaveBeenCalledWith(10);
       });
@@ -173,6 +187,9 @@ describe('MyBookings & BookingItem (Red -> Green)', () => {
         name: /cancel booking/i,
       });
       await user.click(btn);
+      await user.click(
+        screen.getByRole('button', { name: /confirm cancel/i })
+      );
 
       expect(await screen.findByRole('alert')).toHaveTextContent(
         /after the event has started/i

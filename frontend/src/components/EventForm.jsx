@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { EVENT_CATEGORIES } from '../utils/categories.js';
+import { ConfirmDialog } from './ConfirmDialog.jsx';
 
 function toDateTimeLocalValue(isoString) {
   if (!isoString) return '';
@@ -33,26 +34,42 @@ export function EventForm({
   const [description, setDescription] = useState(
     initialEvent?.description || ''
   );
+  const [pendingUpdatePayload, setPendingUpdatePayload] = useState(null);
+
+  const buildPayload = () => ({
+    event_code: eventCode.trim(),
+    name: name.trim(),
+    category: category.trim(),
+    venue: venue.trim(),
+    event_date: new Date(eventDate).toISOString(),
+    total_seats: Number(totalSeats),
+    price: Number(price),
+    description: description.trim() || null,
+  });
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSubmit({
-      event_code: eventCode.trim(),
-      name: name.trim(),
-      category: category.trim(),
-      venue: venue.trim(),
-      event_date: new Date(eventDate).toISOString(),
-      total_seats: Number(totalSeats),
-      price: Number(price),
-      description: description.trim() || null,
-    });
+    const payload = buildPayload();
+    if (isEditing) {
+      setPendingUpdatePayload(payload);
+      return;
+    }
+    onSubmit(payload);
+  };
+
+  const handleConfirmUpdate = () => {
+    if (!pendingUpdatePayload) return;
+    const payload = pendingUpdatePayload;
+    setPendingUpdatePayload(null);
+    onSubmit(payload);
   };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="border-2 border-[#181615] bg-white brutal-shadow p-6 space-y-4"
-    >
+    <>
+      <form
+        onSubmit={handleSubmit}
+        className="border-2 border-[#181615] bg-white brutal-shadow p-6 space-y-4"
+      >
       <div className="flex items-center justify-between border-b-2 border-[#181615] pb-3">
         <h2 className="font-display text-xl uppercase">
           {isEditing ? `Edit: ${initialEvent.name}` : 'Add New Event'}
@@ -225,17 +242,31 @@ export function EventForm({
         />
       </div>
 
-      <button
-        type="submit"
+        <button
+          type="submit"
+          disabled={submitting}
+          className="w-full brutal-btn bg-[#B85332] text-white font-mono-label text-xs uppercase tracking-widest py-3 cursor-pointer"
+        >
+          {submitting
+            ? 'Saving...'
+            : isEditing
+              ? 'Save Changes'
+              : 'Create Event'}
+        </button>
+      </form>
+
+      <ConfirmDialog
+        open={Boolean(pendingUpdatePayload)}
+        titleId="update-event-dialog-title"
+        eyebrow="CONFIRM UPDATE"
+        title="UPDATE EVENT?"
+        message={`Save changes to "${pendingUpdatePayload?.name || initialEvent?.name || ''}"?`}
+        cancelLabel="Cancel"
+        confirmLabel="Confirm Update"
         disabled={submitting}
-        className="w-full brutal-btn bg-[#B85332] text-white font-mono-label text-xs uppercase tracking-widest py-3 cursor-pointer"
-      >
-        {submitting
-          ? 'Saving...'
-          : isEditing
-            ? 'Save Changes'
-            : 'Create Event'}
-      </button>
-    </form>
+        onCancel={() => setPendingUpdatePayload(null)}
+        onConfirm={handleConfirmUpdate}
+      />
+    </>
   );
 }

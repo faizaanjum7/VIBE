@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import { ConfirmDialog } from './ConfirmDialog.jsx';
 
 export function Header() {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
@@ -96,48 +97,19 @@ export function Header() {
         </div>
       </header>
 
-      {confirmingSignOut && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="signout-dialog-title"
-          className="fixed inset-0 z-50 bg-[#181615]/70 flex items-center justify-center p-4"
-        >
-          <div className="w-full max-w-sm bg-[#F4F0E6] border-2 border-[#181615] brutal-shadow p-6 space-y-4">
-            <div>
-              <p className="font-mono-label text-[11px] uppercase tracking-[0.2em] text-[#B85332]">
-                CONFIRM ACTION
-              </p>
-              <h2
-                id="signout-dialog-title"
-                className="font-display text-2xl uppercase tracking-tight mt-1"
-              >
-                SIGN OUT?
-              </h2>
-              <p className="text-sm text-[#5C574F] mt-2">
-                Are you sure you want to sign out{user?.name ? ` as ${user.name}` : ''}?
-              </p>
-            </div>
-
-            <div className="flex gap-3 pt-1">
-              <button
-                type="button"
-                onClick={() => setConfirmingSignOut(false)}
-                className="flex-1 brutal-btn bg-white text-[#181615] font-mono-label text-xs uppercase tracking-widest py-2.5 cursor-pointer"
-              >
-                Stay Signed In
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmLogout}
-                className="flex-1 brutal-btn bg-[#B85332] text-white font-mono-label text-xs uppercase tracking-widest py-2.5 cursor-pointer"
-              >
-                Confirm Sign Out
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        open={confirmingSignOut}
+        titleId="signout-dialog-title"
+        eyebrow="CONFIRM ACTION"
+        title="SIGN OUT?"
+        message={`Are you sure you want to sign out${
+          user?.name ? ` as ${user.name}` : ''
+        }?`}
+        cancelLabel="Stay Signed In"
+        confirmLabel="Confirm Sign Out"
+        onCancel={() => setConfirmingSignOut(false)}
+        onConfirm={handleConfirmLogout}
+      />
     </>
   );
 }

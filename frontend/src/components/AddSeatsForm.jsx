@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ConfirmDialog } from './ConfirmDialog.jsx';
 
 export function AddSeatsForm({
   eventId,
@@ -54,51 +55,20 @@ export function AddSeatsForm({
         </button>
       </form>
 
-      {confirming && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby={`add-seats-dialog-title-${eventId}`}
-          className="fixed inset-0 z-50 bg-[#181615]/70 flex items-center justify-center p-4"
-        >
-          <div className="w-full max-w-sm bg-[#F4F0E6] border-2 border-[#181615] brutal-shadow p-6 space-y-4">
-            <div>
-              <p className="font-mono-label text-[11px] uppercase tracking-[0.2em] text-[#B85332]">
-                CONFIRM SEATS
-              </p>
-              <h3
-                id={`add-seats-dialog-title-${eventId}`}
-                className="font-display text-2xl uppercase tracking-tight mt-1"
-              >
-                ADD {count} SEAT{count === 1 ? '' : 'S'}?
-              </h3>
-              <p className="text-sm text-[#5C574F] mt-2">
-                Add {count} seat{count === 1 ? '' : 's'}
-                {eventName ? ` to ${eventName}` : ''}? This will increase both
-                total and available seats.
-              </p>
-            </div>
-
-            <div className="flex gap-3 pt-1">
-              <button
-                type="button"
-                onClick={() => setConfirming(false)}
-                className="flex-1 brutal-btn bg-white text-[#181615] font-mono-label text-xs uppercase tracking-widest py-2.5 cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={handleConfirm}
-                className="flex-1 brutal-btn bg-[#B85332] text-white font-mono-label text-xs uppercase tracking-widest py-2.5 cursor-pointer"
-              >
-                Confirm Add Seats
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        open={confirming}
+        titleId={`add-seats-dialog-title-${eventId}`}
+        eyebrow="CONFIRM SEATS"
+        title={`ADD ${count} SEAT${count === 1 ? '' : 'S'}?`}
+        message={`Add ${count} seat${count === 1 ? '' : 's'}${
+          eventName ? ` to ${eventName}` : ''
+        }? This will increase both total and available seats.`}
+        cancelLabel="Cancel"
+        confirmLabel="Confirm Add Seats"
+        disabled={submitting}
+        onCancel={() => setConfirming(false)}
+        onConfirm={handleConfirm}
+      />
     </>
   );
 }
