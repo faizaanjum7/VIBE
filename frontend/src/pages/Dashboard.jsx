@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import * as eventsApi from '../api/events.js';
 import { EventCard } from '../components/EventCard.jsx';
@@ -31,6 +31,7 @@ const TICKER_ITEMS = [
 export function Dashboard() {
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [events, setEvents] = useState([]);
   const [filters, setFilters] = useState(INITIAL_FILTERS);
@@ -79,6 +80,14 @@ export function Dashboard() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!location.hash) return;
+    const sectionId = location.hash.slice(1);
+    document
+      .getElementById(sectionId)
+      ?.scrollIntoView?.({ behavior: 'smooth' });
+  }, [location.hash]);
 
   const runSearch = async (nextFilters) => {
     setLoading(true);
@@ -278,7 +287,7 @@ export function Dashboard() {
       {/* How It Works */}
       <section
         id="how-it-works"
-        className="border-b-2 border-[#181615] bg-[#F4F0E6]"
+        className="scroll-mt-24 border-b-2 border-[#181615] bg-[#F4F0E6]"
       >
         <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 divide-y-2 md:divide-y-0 md:divide-x-2 divide-[#181615]">
           <div className="p-6 flex items-start gap-4">
@@ -323,7 +332,7 @@ export function Dashboard() {
       {/* Catalog & Search Section */}
       <section
         id="events-catalog"
-        className="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-8"
+        className="scroll-mt-24 max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-8"
       >
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>

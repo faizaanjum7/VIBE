@@ -11,6 +11,10 @@
     --vibe-blush: #D99B8B;
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
     background-color: #F4F0E6;
     color: #181615;

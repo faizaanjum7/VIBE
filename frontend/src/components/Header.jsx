@@ -1,17 +1,27 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { ConfirmDialog } from './ConfirmDialog.jsx';
 
 export function Header() {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [confirmingSignOut, setConfirmingSignOut] = useState(false);
 
   const handleConfirmLogout = () => {
     setConfirmingSignOut(false);
     logout();
     navigate('/');
+  };
+
+  const handleSectionLinkClick = (sectionId) => (e) => {
+    if (location.pathname === '/') {
+      e.preventDefault();
+      document
+        .getElementById(sectionId)
+        ?.scrollIntoView?.({ behavior: 'smooth' });
+    }
   };
 
   return (
@@ -29,7 +39,8 @@ export function Header() {
 
           <nav className="flex items-center gap-6 font-mono-label text-xs uppercase tracking-widest">
             <Link
-              to="/"
+              to="/#events-catalog"
+              onClick={handleSectionLinkClick('events-catalog')}
               className="hover:text-[#B85332] transition-colors"
             >
               EVENTS
@@ -50,12 +61,13 @@ export function Header() {
                 ADMIN EVENTS
               </Link>
             )}
-            <a
-              href="/#how-it-works"
+            <Link
+              to="/#how-it-works"
+              onClick={handleSectionLinkClick('how-it-works')}
               className="hidden sm:inline hover:text-[#B85332] transition-colors"
             >
               HOW IT WORKS
-            </a>
+            </Link>
           </nav>
 
           <div className="flex items-center gap-3 font-mono-label text-xs uppercase tracking-widest">
