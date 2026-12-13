@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { EVENT_CATEGORIES } from '../utils/categories.js';
 
 function toDateTimeLocalValue(isoString) {
   if (!isoString) return '';
@@ -111,15 +112,24 @@ export function EventForm({
           >
             Category
           </label>
-          <input
+          <select
             id="event-category"
-            type="text"
             required
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            placeholder="Movie, Concert, Comedy..."
             className="w-full border-2 border-[#181615] bg-[#F4F0E6]/40 px-3 py-2 text-sm focus:outline-none focus:bg-white"
-          />
+          >
+            <option value="">Select category...</option>
+            {(initialEvent?.category &&
+            !EVENT_CATEGORIES.includes(initialEvent.category)
+              ? [initialEvent.category, ...EVENT_CATEGORIES]
+              : EVENT_CATEGORIES
+            ).map((cat) => (
+              <option key={cat} value={cat}>
+                {cat}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div>

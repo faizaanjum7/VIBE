@@ -1,4 +1,6 @@
-const CATEGORY_PILLS = ['ALL', 'Movie', 'Concert', 'Comedy', 'Conference', 'Theatre', 'Sports'];
+import { EVENT_CATEGORIES } from '../utils/categories.js';
+
+const CATEGORY_PILLS = ['ALL', ...EVENT_CATEGORIES];
 
 export function SearchFilters({
   filters,

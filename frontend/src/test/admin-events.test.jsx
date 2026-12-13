@@ -81,7 +81,7 @@ describe('AdminEvents, EventForm & AddSeatsForm (Red -> Green)', () => {
 
     await user.type(screen.getByLabelText(/event code/i), 'EVT-NEW');
     await user.type(screen.getByLabelText(/event name/i), 'Indie Film Night');
-    await user.type(screen.getByLabelText(/category/i), 'Movie');
+    await user.selectOptions(screen.getByLabelText(/category/i), 'Movie');
     await user.type(screen.getByLabelText(/venue/i), 'Prithvi Stage');
     await user.type(screen.getByLabelText(/event date/i), futureDate);
     await user.clear(screen.getByLabelText(/total seats/i));

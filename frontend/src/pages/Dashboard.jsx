@@ -5,6 +5,7 @@ import * as eventsApi from '../api/events.js';
 import { EventCard } from '../components/EventCard.jsx';
 import { SearchFilters } from '../components/SearchFilters.jsx';
 import { BookingModal } from '../components/BookingModal.jsx';
+import { EVENT_CATEGORIES } from '../utils/categories.js';
 
 const INITIAL_FILTERS = {
   name: '',
@@ -213,12 +214,11 @@ export function Dashboard() {
               className="sm:w-44 border-t-2 sm:border-t-0 sm:border-l-2 border-[#181615] px-3 py-3 font-mono-label text-xs uppercase bg-white focus:outline-none"
             >
               <option value="">ALL CATEGORIES</option>
-              <option value="Movie">MOVIE</option>
-              <option value="Concert">CONCERT</option>
-              <option value="Comedy">COMEDY</option>
-              <option value="Conference">CONFERENCE</option>
-              <option value="Theatre">THEATRE</option>
-              <option value="Sports">SPORTS</option>
+              {EVENT_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat.toUpperCase()}
+                </option>
+              ))}
             </select>
             <button
               type="submit"
