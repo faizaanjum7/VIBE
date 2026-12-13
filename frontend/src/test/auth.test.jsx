@@ -110,7 +110,7 @@ describe('Frontend Auth & Navigation (Red -> Green)', () => {
       expect(screen.queryByRole('link', { name: /my bookings/i })).not.toBeInTheDocument();
     });
 
-    it('shows MY BOOKINGS and ADMIN EVENTS for admin and supports sign out', async () => {
+    it('shows MY BOOKINGS and ADMIN EVENTS for admin and requires confirmation to sign out', async () => {
       localStorage.setItem('vibe_token', 'admin-jwt');
       authApi.getMe.mockResolvedValueOnce({
         user: { id: 1, name: 'Admin Boss', email: 'admin@example.com', role: 'admin' },
@@ -123,6 +123,15 @@ describe('Frontend Auth & Navigation (Red -> Green)', () => {
       expect(screen.getByRole('link', { name: /admin events/i })).toBeInTheDocument();
 
       await user.click(screen.getByRole('button', { name: /sign out/i }));
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: /sign in/i })).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: /stay signed in/i }));
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /admin events/i })).toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: /sign out/i }));
+      await user.click(screen.getByRole('button', { name: /confirm sign out/i }));
       await waitFor(() => {
         expect(screen.getByRole('link', { name: /sign in/i })).toBeInTheDocument();
       });
